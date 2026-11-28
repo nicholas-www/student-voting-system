@@ -12,6 +12,12 @@ export const signUp = async (req, res, next) => {
         .json({ msg: "Required: [name, email, password, role]" });
     }
 
+    if (role === "admin") {
+      if (req.user.role !== "admin") {
+        return res.status(403).json({msg: "You do not have permission to perform this operation"})
+      }
+    }
+
     const user = await createNewUser({
       lastName,
       firstName,

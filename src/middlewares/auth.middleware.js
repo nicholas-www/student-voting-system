@@ -6,7 +6,7 @@ export const protect = (req, res, next) => {
     const authHeader = req.headers.authorization
 
     // Check for Bearer token in Authorization header
-    if (!authHeader || authHeader.beginsWith('Bearer ')) return res.status(401).json({msg: "No token provided!"})
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({msg: "No token provided!"})
 
     // Split Authorization to get the token
     // Header is of the form: Bearer <token>

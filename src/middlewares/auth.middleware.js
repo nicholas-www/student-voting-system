@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken"
 
+
+// this middleware protects the route and makes it accessible to only authenticated users
 export const protect = (req, res, next) => {
     const authHeader = req.headers.authorization
 
@@ -25,3 +27,14 @@ export const protect = (req, res, next) => {
         return res.status(401).json({msg: "Invalid or expired token!"})
     }
 }
+
+// this middleware restricts access to a route to a user with certain roles
+export const restrictTo = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({msg: "Access denied!"})
+        }
+
+        next()
+    }
+}  

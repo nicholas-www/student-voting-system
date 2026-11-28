@@ -2,23 +2,26 @@ import { createNewUser, getUserByEmail } from "../services/user.service.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-export const signUp = async (req, res, next) => {
-  try {
-    const { lastName, firstName, email, password, role } = req.body;
 
-    if (!lastName || !firstName || !email || !password || !role) {
+// Factory: takes a role ("student" | "admin") and returns a controller
+// that registers a new user with that role. The role is fixed by the route,
+// never read from the request body.
+const signUp = (role) => async (req, res, next) => {
+  try {
+    const { lastName, firstName, email, password } = req.body;
+
+    if (!lastName || !firstName || !email || !password) {
       return res
         .status(400)
-        .json({ msg: "Required: [name, email, password, role]" });
+        .json({ msg: "Required: [first name, last name, email, password]" });
     }
-
 
     const user = await createNewUser({
       lastName,
       firstName,
       email,
       password,
-      role,
+      role: role,
     });
 
     res.status(200).json({
@@ -31,6 +34,12 @@ export const signUp = async (req, res, next) => {
     next(err);
   }
 };
+
+// for student self sign up
+export const signUpAsStudent = signUp("student")
+
+//for admins signing up new admins
+export const signUpAsAdmin = signUp("admin")
 
 // Sign in controller
 export const signIn = async (req, res, next) => {
@@ -47,7 +56,7 @@ export const signIn = async (req, res, next) => {
       return res.status(401).json({ msg: "Invalid credentials" });
 
     // sign jwt token
-    const token = jwt.sign({ user: user }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: "24h",
     });
 

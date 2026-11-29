@@ -26,3 +26,9 @@ export const getUserByEmail = async (email) => {
 
   return user;
 };
+
+export const getUserById = async (userId) => {
+  const user = await User.findOne({ userId: userId });
+
+  return user;
+};

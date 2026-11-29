@@ -11,5 +11,5 @@ export const createNewCandidate = async ({
     ballotNumber,
   });
 
-  return user;
+  return candidate;
 };
